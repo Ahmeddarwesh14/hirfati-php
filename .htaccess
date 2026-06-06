@@ -1,0 +1,75 @@
+Options -Indexes -MultiViews
+ServerSignature Off
+
+# ── Security Headers ───────────────────────────────────────
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options    "nosniff"
+  Header always set X-Frame-Options           "SAMEORIGIN"
+  Header always set X-XSS-Protection          "1; mode=block"
+  Header always set Referrer-Policy           "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy        "geolocation=(), microphone=(), camera=()"
+  Header always set Content-Security-Policy   "default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https://i.pravatar.cc https://images.unsplash.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;"
+</IfModule>
+
+# ── PHP Security ───────────────────────────────────────────
+<IfModule mod_php.c>
+  php_flag display_errors         Off
+  php_flag expose_php             Off
+  php_value session.cookie_httponly 1
+  php_value session.use_strict_mode 1
+  php_value session.cookie_samesite Lax
+</IfModule>
+
+# ── URL Rewriting ──────────────────────────────────────────
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Block direct access to includes & config
+  RewriteRule ^includes/        - [F,L]
+  RewriteRule ^config/          - [F,L]
+
+  # Block .env files
+  RewriteRule \.env$            - [F,L]
+  RewriteRule \.git             - [F,L]
+
+  # Clean URLs: /craftsman/5 → /craftsman.php?id=5
+  RewriteRule ^craftsman/(\d+)/?$ /craftsman.php?id=$1 [QSA,L]
+
+  # Redirect pages URLs without trailing slash
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^pages/([a-z-]+)$ /pages/$1.php [L]
+</IfModule>
+
+# ── Block bad bots & scanners ──────────────────────────────
+<IfModule mod_rewrite.c>
+  RewriteCond %{HTTP_USER_AGENT} (sqlmap|nikto|nmap|masscan|zgrab) [NC]
+  RewriteRule .* - [F,L]
+</IfModule>
+
+# ── Protect sensitive files ────────────────────────────────
+<FilesMatch "\.(env|log|sql|json|lock|sh|bak|md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+# ── Cache static assets ────────────────────────────────────
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg           "access plus 1 month"
+  ExpiresByType image/png            "access plus 1 month"
+  ExpiresByType image/webp           "access plus 1 month"
+  ExpiresByType image/svg+xml        "access plus 1 month"
+  ExpiresByType text/css             "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+
+# ── Gzip Compression ───────────────────────────────────────
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/plain
+</IfModule>
+
+# ── Force UTF-8 ────────────────────────────────────────────
+AddDefaultCharset UTF-8

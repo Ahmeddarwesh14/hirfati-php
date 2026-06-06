@@ -1,0 +1,17 @@
+# منع تنفيذ PHP داخل مجلد الرفع (أمان حاسم)
+Options -Indexes -ExecCGI
+
+<FilesMatch "\.php[s357]?$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+RemoveHandler  .php .php3 .php4 .php5 .php7 .phtml .phps
+RemoveType     .php .php3 .php4 .php5 .php7 .phtml .phps
+
+AddType text/plain .php .php3 .php4 .php5 .php7 .phtml .phps

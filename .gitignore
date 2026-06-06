@@ -1,0 +1,27 @@
+# ── صور المستخدمين المرفوعة ─────────────────────────────────
+assets/uploads/avatars/*
+!assets/uploads/avatars/.gitkeep
+!assets/uploads/avatars/index.php
+assets/uploads/portfolio/*
+!assets/uploads/portfolio/.gitkeep
+!assets/uploads/portfolio/index.php
+assets/uploads/*
+!assets/uploads/.gitkeep
+!assets/uploads/.htaccess
+!assets/uploads/index.php
+!assets/uploads/avatars/
+!assets/uploads/portfolio/
+
+# ── إعدادات محلية ───────────────────────────────────────────
+.env
+.env.local
+config.local.php
+
+# ── ملفات النظام ────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.swp
+*.bak
